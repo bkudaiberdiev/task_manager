@@ -1,0 +1,58 @@
+﻿@page "/todo"
+@rendermode InteractiveServer
+
+<PageTitle>Todo</PageTitle>
+
+<h4 class="mb-3">You need to do (@todos.Count(todo => !todo.IsDone))</h4>
+
+<!-- Filter buttons -->
+<div class="mb-3">
+    <button class="btn btn-outline-secondary me-2 @(showDoneOnly ? "" : "active")"
+            @onclick="() => showDoneOnly = false">
+        All
+    </button>
+
+    <button class="btn btn-outline-secondary @(showDoneOnly ? "active" : "")"
+            @onclick="() => showDoneOnly = true">
+        Done
+    </button>
+</div>
+
+<div class="d-flex gap-3 mb-4">
+    <input class="form-control w-50" placeholder="Something todo" @bind="newTodo" />
+    <button class="btn btn-primary"  @onclick="AddTodo">Add todo</button>
+</div>
+
+<ul class="list-group">
+   @foreach (var todo in FilteredTodos)
+    {
+        <li class="list-group-item">
+            <input class="mx-2" type="checkbox" @bind="todo.IsDone" />
+            <span>@todo.Title</span>
+        </li>
+    }
+</ul>
+
+
+@code {
+    private List<TodoItem> todos = [];
+    private string? newTodo;
+
+      // filter state
+    private bool showDoneOnly = false;
+
+    // filtered list
+    private IEnumerable<TodoItem> FilteredTodos =>
+        showDoneOnly
+            ? todos.Where(t => t.IsDone)
+            : todos;
+
+    private void AddTodo()
+    {
+        if (!string.IsNullOrWhiteSpace(newTodo))
+        {
+            todos.Add(new TodoItem { Title = newTodo });
+            newTodo = string.Empty;
+        }
+    }
+}
